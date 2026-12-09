@@ -47,6 +47,8 @@ button.ic{padding:0 12px}
 .ptxt{font-size:13px;color:var(--mute);white-space:nowrap}
 .acts{display:flex;gap:8px;margin-top:10px}
 .acts button{min-height:38px;padding:6px 12px;font-size:14px}
+.acts{flex-wrap:wrap}
+.acts select.mv{width:auto;min-height:38px;padding:4px 10px;font-size:14px;margin-inline-start:auto;color:var(--mute)}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 .fab{position:fixed;inset-inline-start:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;font-size:30px;padding:0;background:var(--pri);color:var(--pri-ink);box-shadow:0 6px 18px #0004;z-index:6}
 .ov{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -158,20 +160,33 @@ function card(x){
     const txt=['עונה '+(x.s??'?'),x.e!=null?'פרק '+x.e+(x.t?'/'+x.t:''):null].filter(Boolean).join(' · ');
     el.append(h('div',{class:'prog'},p!=null?h('div',{class:'pbar'},h('i',{style:'width:'+p+'%'})):null,h('span',{class:'ptxt'},txt)));
   }else if(x.st==='done'&&x.s!=null)el.append(h('div',{class:'ptxt',style:'margin-top:6px'},'עד עונה '+x.s));
+  const a=h('div',{class:'acts',onclick:e=>e.stopPropagation()});
   if(x.st==='now'||x.st==='some'){
-    const a=h('div',{class:'acts',onclick:e=>e.stopPropagation()});
     const full=x.t&&x.e>=x.t;
-    a.append(full?h('button',{class:'pri',onclick:()=>{x.s=(x.s||1)+1;x.e=0;x.t=null;touch(x);render();toast('עברת לעונה '+x.s)}},'⏭ עונה הבאה')
+    a.append(full?h('button',{class:'pri',onclick:()=>{x.s=(x.s||1)+1;x.e=0;touch(x);render();toast('עברת לעונה '+x.s)}},'⏭ עונה הבאה')
       :h('button',{class:'pri',onclick:()=>{x.e=(x.e||0)+1;touch(x);render()}},'+ פרק'));
     if(x.e>0)a.append(h('button',{onclick:()=>{x.e--;touch(x);render()}},'− פרק'));
-    a.append(h('button',{onclick:()=>{x.st='done';touch(x);render();toast('הועבר ל"ראיתי"')}},'✓ סיימתי'));
-    el.append(a);
   }else if(x.st==='todo'||x.st==='check'){
-    const a=h('div',{class:'acts',onclick:e=>e.stopPropagation()});
-    a.append(h('button',{class:'pri',onclick:()=>{x.st='now';if(x.s==null)x.s=1;if(x.e==null)x.e=0;touch(x);render();toast('הועבר ל"צופה עכשיו"')}},'▶ התחלתי לראות'));
-    el.append(a);
+    a.append(h('button',{class:'pri',onclick:()=>{move(x,'now');}},'▶ התחלתי לראות'));
+  }else if(x.st==='done'){
+    a.append(h('button',{class:'pri',onclick:()=>newSeason(x)},'🔁 עונה חדשה'));
   }
+  a.append(h('select',{class:'mv','aria-label':'העברה לקטגוריה',onchange:e=>{const v=e.target.value;e.target.value='';if(v)move(x,v)}},
+    h('option',{value:''},'↔ העבר ל…'),ST.filter(t=>t[0]!==x.st).map(t=>h('option',{value:t[0]},t[2]+' '+t[1]))));
+  el.append(a);
   return el;
+}
+
+
+function move(x,st){
+  x.st=st;
+  if(st==='now'){if(x.s==null)x.s=1;if(x.e==null)x.e=0}
+  touch(x);render();toast('הועבר ל"'+STN[st]+'"');
+}
+function newSeason(x){
+  const ns=(x.s||0)+1;
+  if(!confirm('להחזיר את "'+x.n+'" ל"צופה עכשיו"?\nהעונה תעלה ל-'+ns+' ומספר הפרק יאופס (מספר הפרקים בעונה יישמר).'))return;
+  x.st='now';x.s=ns;x.e=0;touch(x);render();toast('"'+x.n+'" חזרה לצפייה, עונה '+ns);
 }
 
 /* ---------- Edit ---------- */
@@ -296,7 +311,7 @@ async function syncNow(interactive){
 }
 function schedulePush(){if(!dLinked())return;clearTimeout(D.t);D.t=setTimeout(()=>syncNow(false),1500)}
 function syncBanner(){
-  if(!dLinked())return h('div',{class:'card warn'},h('div',{class:'ttl',style:'color:var(--danger)'},'⚠️ לא מחובר ל-Google Drive'),h('div',{class:'mute',style:'margin:6px 0'},'הנתונים נשמרים רק במכשיר הזה. התחברו לדרייב כדי שיגובו ויסונכרנו בין המכשירים.'),h('button',{class:'pri',onclick:()=>syncNow(true).then(()=>render())},'חיבור ל-Google Drive'));
+  if(!dLinked())return h('div',{class:'card'},h('div',{class:'ttl'},'☁️ חיבור ל-Google Drive'),h('div',{class:'mute',style:'margin:6px 0'},'כדי לגבות את הרשימה ולסנכרן בין מכשירים, מתחברים פעם אחת. עד אז הנתונים נשמרים במכשיר הזה.'),h('button',{class:'pri',onclick:()=>syncNow(true).then(()=>render())},'חיבור ל-Google Drive'));
   if(D.ok===false)return h('div',{class:'card'},h('div',{class:'ttl'},'☁️ נדרשת התחברות ל-Drive'),h('div',{class:'mute',style:'margin:6px 0'},'הקישו על הכפתור כדי להשלים את החיבור. עד אז השינויים נשמרים רק במכשיר.'),h('button',{class:'pri',onclick:()=>syncNow(true).then(()=>render())},'התחברות ל-Drive'));
   return null}
 function autoSync(){if(dLinked()&&!document.hidden&&!D.busy&&!document.querySelector('.ov'))syncNow(false)}
