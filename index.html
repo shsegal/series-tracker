@@ -267,7 +267,7 @@ function card(x){
     meta.append(h('div',{class:'prog'},p!=null?h('div',{class:'pbar'},h('i',{style:'width:'+p+'%'})):null,h('span',{class:'ptxt'},txt)));
   }else if(x.st==='done'&&x.s!=null)meta.append(h('span',{class:'ptxt'},(x.s===1?'נצפתה עונה אחת':'נצפו '+x.s+' עונות')));
   if(meta.children.length)el.append(meta);
-  if(x.note)el.append(h('div',{class:'note'},x.note));
+  if(x.note)el.append(h('div',{class:'note'},'הערות: '+x.note));
   const a=h('div',{class:'acts',onclick:e=>e.stopPropagation()});
   if(x.st==='now'||x.st==='some'){
     const full=x.t&&x.e>=x.t;
