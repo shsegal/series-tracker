@@ -45,10 +45,11 @@ button.ic{padding:0 12px}
 .chip{font-size:11.5px;background:var(--soft);color:var(--ink);border-radius:20px;padding:1px 8px}
 .chip.w{background:transparent;border:1px solid var(--line);color:var(--mute)}
 .note{font-size:12.5px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
-.prog{margin-top:6px;display:flex;align-items:center;gap:10px}
+.prog{flex:1 1 130px;min-width:130px;display:flex;align-items:center;gap:8px}
+.meta{align-items:center}
 .pbar{flex:1;height:8px;background:var(--soft);border-radius:8px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--bar);border-radius:8px}
-.ptxt{font-size:13px;color:var(--mute);white-space:nowrap}
+.ptxt{font-size:12px;color:var(--mute);white-space:nowrap}
 .acts{display:flex;gap:6px;margin-top:6px;align-items:center}
 .acts button{min-height:34px;padding:4px 10px;font-size:13.5px;white-space:nowrap}
 .acts select.mv{width:auto;max-width:112px;flex:none;min-height:34px;padding:2px 6px;font-size:13px;margin-inline-start:auto;color:var(--mute)}
@@ -258,13 +259,13 @@ function card(x){
   wheres(x).forEach(w=>meta.append(h('span',{class:'chip w'},w)));
   if(isFin)meta.append(h('span',{class:'chip w'},'הסתיימה / בוטלה'));
   if(x.st==='todo'){if(x.bg)meta.append(h('span',{class:'chip w'},'בינג׳: '+x.bg));if(x.can)meta.append(h('span',{class:'chip w'},'להתחיל: '+x.can))}
-  if(meta.children.length)el.append(meta);
-  if(x.note)el.append(h('div',{class:'note'},x.note));
   const showProg=x.st==='now'||x.st==='some'||x.st==='drop'||(x.s!=null&&(x.st==='todo'||x.st==='next'));
   if(showProg&&(x.s!=null||x.e!=null)){
     const txt=['עונה '+(x.s??'?'),x.e!=null?'פרק '+x.e+(x.t?'/'+x.t:''):null].filter(Boolean).join(' · ');
-    el.append(h('div',{class:'prog'},p!=null?h('div',{class:'pbar'},h('i',{style:'width:'+p+'%'})):null,h('span',{class:'ptxt'},txt)));
-  }else if(x.st==='done'&&x.s!=null)el.append(h('div',{class:'ptxt',style:'margin-top:6px'},(x.s===1?'נצפתה עונה אחת':'נצפו '+x.s+' עונות')));
+    meta.append(h('div',{class:'prog'},p!=null?h('div',{class:'pbar'},h('i',{style:'width:'+p+'%'})):null,h('span',{class:'ptxt'},txt)));
+  }else if(x.st==='done'&&x.s!=null)meta.append(h('span',{class:'ptxt'},(x.s===1?'נצפתה עונה אחת':'נצפו '+x.s+' עונות')));
+  if(meta.children.length)el.append(meta);
+  if(x.note)el.append(h('div',{class:'note'},x.note));
   const a=h('div',{class:'acts',onclick:e=>e.stopPropagation()});
   if(x.st==='now'||x.st==='some'){
     const full=x.t&&x.e>=x.t;
