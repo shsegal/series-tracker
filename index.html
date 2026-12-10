@@ -126,7 +126,7 @@ const wheres=x=>[...new Set((x.w||'').split('/').map(s=>s.trim()).map(s=>{const 
 const pct=x=>x.t&&x.e!=null?Math.max(0,Math.min(100,Math.round(x.e/x.t*100))):null;
 function filtered(tab){
   const q=S.q.trim().toLowerCase();
-  return live().filter(x=>(tab==='all'||x.st===tab)&&(!q||(x.n+' '+(x.note||'')+' '+genres(x).join(' ')+' '+wheres(x).join(' ')).toLowerCase().includes(q))&&(!S.w||wheres(x).includes(S.w))&&(!S.g.length||S.g.some(g=>genres(x).includes(g))));
+  return live().filter(x=>(tab==='all'||x.st===tab)&&(!q||(x.n+' '+(x.note||'')+' '+genres(x).join(' ')+' '+wheres(x).join(' ')).toLowerCase().includes(q))&&(!S.w||wheres(x).includes(S.w))&&(!S.g.length||S.g.every(g=>genres(x).includes(g))));
 }
 function sorted(list){
   const o=[...list],cmpN=(a,b)=>a.n.localeCompare(b.n,'he');
